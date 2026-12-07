@@ -468,6 +468,7 @@ export function validateSchedule(
         const second = matches[j].assignment!;
 
         if (
+          !league.configuration.constraints.allowTeamOverlappingMatches &&
           intervalsOverlap(
             timeToMinutes(first.startTime),
             timeToMinutes(first.endTime),
@@ -510,6 +511,7 @@ export function validateSchedule(
         const second = matches[j].assignment!;
 
         if (
+          !league.configuration.constraints.allowVenueDoubleBooking &&
           intervalsOverlap(
             timeToMinutes(first.startTime),
             timeToMinutes(first.endTime),

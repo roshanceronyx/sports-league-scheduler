@@ -55,6 +55,10 @@ export function generateRoundRobinFixtures(
 
   const byeTeamIds: string[] = [];
 
+  const homeAwayCounts = new Map(
+    teamIds.map(id => [id, { home: 0, away: 0 }])
+  );
+
   let rotatingTeams = [...participants];
 
   for (
@@ -92,10 +96,34 @@ export function generateRoundRobinFixtures(
         continue;
       }
 
+      // Preserve the Circle Method pairings while greedily balancing
+      // home/away counts across the league.
+      const firstCounts = homeAwayCounts.get(first)!;
+      const secondCounts = homeAwayCounts.get(second)!;
+
+      const firstHomeCost =
+        Math.abs(firstCounts.home + 1 - firstCounts.away) +
+        Math.abs(secondCounts.home - (secondCounts.away + 1));
+
+      const secondHomeCost =
+        Math.abs(secondCounts.home + 1 - secondCounts.away) +
+        Math.abs(firstCounts.home - (firstCounts.away + 1));
+
+      const firstIsHome =
+        firstHomeCost < secondHomeCost ||
+        (firstHomeCost === secondHomeCost &&
+          (roundIndex + matchIndex) % 2 === 0);
+
+      const homeTeamId = firstIsHome ? first : second;
+      const awayTeamId = firstIsHome ? second : first;
+
+      homeAwayCounts.get(homeTeamId)!.home++;
+      homeAwayCounts.get(awayTeamId)!.away++;
+
       const fixture: RoundRobinPair = {
         roundNumber,
-        teamAId: first,
-        teamBId: second
+        teamAId: homeTeamId,
+        teamBId: awayTeamId
       };
 
       roundFixtures.push(fixture);

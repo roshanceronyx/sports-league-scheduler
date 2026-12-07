@@ -83,39 +83,187 @@ function isRecord(
     );
 }
 
-function isLeagueData(value: unknown): value is LeagueData {
-    if (!isRecord(value)) {
-        return false;
-    }
+function isStringArray(value: unknown): value is string[] {
+    return Array.isArray(value) &&
+        value.every(item => typeof item === 'string');
+}
+
+function isGeoLocation(value: unknown): boolean {
+    return isRecord(value) &&
+        typeof value['latitude'] === 'number' &&
+        Number.isFinite(value['latitude']) &&
+        Math.abs(value['latitude']) <= 90 &&
+        typeof value['longitude'] === 'number' &&
+        Number.isFinite(value['longitude']) &&
+        Math.abs(value['longitude']) <= 180;
+}
+
+function isFixture(value: unknown): boolean {
+    if (!isRecord(value)) return false;
+
+    const assignment = value['assignment'];
+    const validAssignment = assignment === null || (
+        isRecord(assignment) &&
+        typeof assignment['dateId'] === 'string' &&
+        typeof assignment['date'] === 'string' &&
+        typeof assignment['venueId'] === 'string' &&
+        typeof assignment['slotId'] === 'string' &&
+        typeof assignment['startTime'] === 'string' &&
+        typeof assignment['endTime'] === 'string'
+    );
 
     return (
-        isRecord(value['configuration']) &&
-        Array.isArray(value['teams']) &&
-        Array.isArray(value['venues']) &&
-        Array.isArray(value['availableDates']) &&
-        Array.isArray(value['timeSlots']) &&
-        Array.isArray(value['fixtures'])
+        typeof value['id'] === 'string' &&
+        typeof value['roundNumber'] === 'number' &&
+        Number.isInteger(value['roundNumber']) &&
+        value['roundNumber'] > 0 &&
+        typeof value['homeTeamId'] === 'string' &&
+        typeof value['awayTeamId'] === 'string' &&
+        validAssignment &&
+        ['UNASSIGNED', 'SCHEDULED', 'COMPLETED', 'CANCELLED'].includes(String(value['status'])) &&
+        typeof value['travelDistanceKm'] === 'number' &&
+        Number.isFinite(value['travelDistanceKm']) &&
+        typeof value['createdAt'] === 'string'
     );
+}
+
+function isLeagueData(value: unknown): value is LeagueData {
+    if (!isRecord(value)) return false;
+
+    const configuration = value['configuration'];
+    if (!isRecord(configuration)) return false;
+
+    const constraints = configuration['constraints'];
+    const weights = configuration['optimizationWeights'];
+    const optimization = configuration['optimization'];
+
+    const validConfiguration =
+        typeof configuration['id'] === 'string' &&
+        typeof configuration['name'] === 'string' &&
+        typeof configuration['season'] === 'string' &&
+        configuration['format'] === 'SINGLE_ROUND_ROBIN' &&
+        typeof configuration['timezone'] === 'string' &&
+        isRecord(constraints) &&
+        typeof constraints['maxMatchesPerTeamPerDay'] === 'number' &&
+        Number.isInteger(constraints['maxMatchesPerTeamPerDay']) &&
+        constraints['maxMatchesPerTeamPerDay'] > 0 &&
+        ['allowSelfMatches', 'allowDuplicateFixtures', 'allowVenueDoubleBooking',
+            'allowTeamOverlappingMatches', 'supportBye', 'requireCompleteAssignment']
+            .every(key => typeof constraints[key] === 'boolean') &&
+        isRecord(weights) &&
+        ['homeAwayBalance', 'travelDistance', 'restDayFairness', 'resourceUtilization']
+            .every(key => typeof weights[key] === 'number' &&
+                Number.isFinite(weights[key]) && weights[key] >= 0) &&
+        isRecord(optimization) &&
+        ['maxIterations', 'maxBacktrackingNodes', 'maxRestarts']
+            .every(key => typeof optimization[key] === 'number' &&
+                Number.isFinite(optimization[key]) && optimization[key] >= 0);
+
+    if (!validConfiguration) return false;
+
+    const teams = value['teams'];
+    const venues = value['venues'];
+    const dates = value['availableDates'];
+    const slots = value['timeSlots'];
+    const fixtures = value['fixtures'];
+
+    return (
+        Array.isArray(teams) &&
+        teams.every(team =>
+            isRecord(team) &&
+            typeof team['id'] === 'string' &&
+            typeof team['name'] === 'string' &&
+            typeof team['shortName'] === 'string' &&
+            typeof team['city'] === 'string' &&
+            isGeoLocation(team['location']) &&
+            typeof team['homeVenueId'] === 'string' &&
+            isStringArray(team['unavailableDateIds']) &&
+            isStringArray(team['unavailableSlotIds']) &&
+            typeof team['active'] === 'boolean'
+        ) &&
+        Array.isArray(venues) &&
+        venues.every(venue =>
+            isRecord(venue) &&
+            typeof venue['id'] === 'string' &&
+            typeof venue['name'] === 'string' &&
+            typeof venue['shortName'] === 'string' &&
+            typeof venue['address'] === 'string' &&
+            typeof venue['city'] === 'string' &&
+            isGeoLocation(venue['location']) &&
+            typeof venue['capacity'] === 'number' &&
+            Number.isFinite(venue['capacity']) &&
+            venue['capacity'] > 0 &&
+            ['GRASS', 'ARTIFICIAL', 'INDOOR', 'OTHER'].includes(String(venue['surface'])) &&
+            isStringArray(venue['facilities']) &&
+            isStringArray(venue['unavailableDateIds']) &&
+            isStringArray(venue['unavailableSlotIds']) &&
+            typeof venue['active'] === 'boolean'
+        ) &&
+        Array.isArray(dates) &&
+        dates.every(date =>
+            isRecord(date) &&
+            typeof date['id'] === 'string' &&
+            typeof date['date'] === 'string' &&
+            /^\d{4}-\d{2}-\d{2}$/.test(date['date']) &&
+            typeof date['label'] === 'string' &&
+            typeof date['active'] === 'boolean'
+        ) &&
+        Array.isArray(slots) &&
+        slots.every(slot =>
+            isRecord(slot) &&
+            typeof slot['id'] === 'string' &&
+            typeof slot['name'] === 'string' &&
+            typeof slot['startTime'] === 'string' &&
+            typeof slot['endTime'] === 'string' &&
+            typeof slot['active'] === 'boolean'
+        ) &&
+        Array.isArray(fixtures) &&
+        fixtures.every(isFixture)
+    );
+}
+
+function isValidationIssue(value: unknown): boolean {
+    return isRecord(value) &&
+        typeof value['id'] === 'string' &&
+        typeof value['category'] === 'string' &&
+        ['ERROR', 'WARNING', 'INFO'].includes(String(value['severity'])) &&
+        typeof value['message'] === 'string' &&
+        isStringArray(value['fixtureIds']) &&
+        isStringArray(value['teamIds']);
 }
 
 function isSchedulingResult(
     value: unknown
 ): value is SchedulingResult {
+    if (!isRecord(value) || !isRecord(value['validation']) ||
+        !isRecord(value['progress'])) return false;
 
-    if (!isRecord(value)) {
-        return false;
-    }
+    const validation = value['validation'];
+    const progress = value['progress'];
 
     return (
         typeof value['success'] === 'boolean' &&
-        typeof value['status'] === 'string' &&
+        ['NOT_GENERATED', 'GENERATING', 'VALID', 'INVALID', 'INFEASIBLE', 'OPTIMIZED']
+            .includes(String(value['status'])) &&
         Array.isArray(value['fixtures']) &&
-        isRecord(value['validation']) &&
-        typeof value['validation']['valid'] === 'boolean' &&
-        isRecord(value['progress']) &&
+        value['fixtures'].every(isFixture) &&
+        typeof validation['valid'] === 'boolean' &&
+        typeof validation['totalChecks'] === 'number' &&
+        typeof validation['passedChecks'] === 'number' &&
+        typeof validation['failedChecks'] === 'number' &&
+        Array.isArray(validation['errors']) &&
+        validation['errors'].every(isValidationIssue) &&
+        Array.isArray(validation['warnings']) &&
+        validation['warnings'].every(isValidationIssue) &&
+        ['totalFixtures', 'assignedFixtures', 'remainingFixtures',
+            'exploredNodes', 'backtrackingCount', 'percentage']
+            .every(key => typeof progress[key] === 'number' &&
+                Number.isFinite(progress[key])) &&
         typeof value['optimizationScore'] === 'number' &&
+        Number.isFinite(value['optimizationScore']) &&
         typeof value['generatedAt'] === 'string' &&
-        typeof value['executionTimeMs'] === 'number'
+        typeof value['executionTimeMs'] === 'number' &&
+        Number.isFinite(value['executionTimeMs'])
     );
 }
 
@@ -1046,11 +1194,28 @@ export class LeagueStateService {
 
             this._timeSlots.set(league.timeSlots);
 
-            const result = isSchedulingResult(
+            let result = isSchedulingResult(
                 parsed['schedulingResult']
             )
                 ? deepClone(parsed['schedulingResult'])
                 : null;
+
+            if (result?.success) {
+                // Never trust a persisted "success" flag without rechecking
+                // the exact fixtures against the restored league constraints.
+                const restoredValidation = validateSchedule(league, result.fixtures);
+
+                if (!restoredValidation.valid) {
+                    this._schedulingResult.set(null);
+                    this._fixtures.set([]);
+                    this._validation.set(restoredValidation);
+                    this._scheduleStatus.set('INVALID');
+                    this.persist();
+                    return;
+                }
+
+                result.validation = restoredValidation;
+            }
 
             this._schedulingResult.set(result);
 

@@ -21,8 +21,9 @@ export interface ResourceAssignmentResult {
 const MAX_DEFAULT_NODES = 100000;
 
 function toMinutes(time: string): number {
-    const [hours, minutes] = time.split(':').map(Number);
-    return hours * 60 + minutes;
+    const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
+    if (!match) return -1;
+    return Number(match[1]) * 60 + Number(match[2]);
 }
 
 function overlaps(
@@ -165,7 +166,7 @@ function buildCandidates(
                 const start = toMinutes(slot.startTime);
                 const end = toMinutes(slot.endTime);
 
-                if (end <= start) {
+                if (start < 0 || end < 0 || end <= start) {
                     continue;
                 }
 
@@ -201,16 +202,19 @@ function buildCandidates(
                     if (
                         sharesTeam &&
                         (
-                            timeConflict ||
-                            league.configuration.constraints
-                                .maxMatchesPerTeamPerDay <= 1
+                            (!league.configuration.constraints.allowTeamOverlappingMatches && timeConflict) ||
+                            league.configuration.constraints.maxMatchesPerTeamPerDay <= 1
                         )
                     ) {
                         conflict = true;
                         break;
                     }
 
-                    if (sameVenue && timeConflict) {
+                    if (
+                        sameVenue &&
+                        timeConflict &&
+                        !league.configuration.constraints.allowVenueDoubleBooking
+                    ) {
                         conflict = true;
                         break;
                     }
@@ -280,9 +284,13 @@ export function assignResources(
 
     const totalFixtures = pairs.length;
 
+    const configuredNodeLimit =
+        league.configuration.optimization.maxBacktrackingNodes;
+
     const maxNodes =
-        league.configuration.optimization.maxBacktrackingNodes ||
-        MAX_DEFAULT_NODES;
+        Number.isFinite(configuredNodeLimit) && configuredNodeLimit > 0
+            ? Math.floor(configuredNodeLimit)
+            : MAX_DEFAULT_NODES;
 
     const baseFixtures: Fixture[] = pairs.map(
         (pair, index) => ({

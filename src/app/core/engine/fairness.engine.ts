@@ -62,10 +62,20 @@ function getTeamTravelDistance(
         return 0;
     }
 
-    return haversineDistance(
-        team.location,
-        venue.location
-    );
+    const coordinates = [
+        team.location?.latitude,
+        team.location?.longitude,
+        venue.location?.latitude,
+        venue.location?.longitude
+    ];
+
+    // Invalid/missing coordinates are reported by schedule validation.
+    // Keep analytics finite rather than allowing NaN to poison all scores.
+    if (!coordinates.every(value => Number.isFinite(value))) {
+        return 0;
+    }
+
+    return haversineDistance(team.location, venue.location);
 }
 
 /**
@@ -202,20 +212,19 @@ export function calculateFairnessMetrics(
     // HOME/AWAY FAIRNESS
     // ----------------------------------------------------------
 
-    const homeAwayDifferences = teamMetrics.map(
-        metric => metric.homeAwayDifference
-    );
-
-    const averageHomeAwayDifference =
-        homeAwayDifferences.length > 0
-            ? homeAwayDifferences.reduce(
-                (sum, value) => sum + value,
+    // Odd numbers of matches naturally produce a one-match home/away
+    // difference. Penalize only imbalance beyond that unavoidable remainder.
+    const averageExcessHomeAwayDifference =
+        teamMetrics.length > 0
+            ? teamMetrics.reduce(
+                (sum, metric) =>
+                    sum + Math.max(0, metric.homeAwayDifference - (metric.totalMatches % 2)),
                 0
-            ) / homeAwayDifferences.length
+            ) / teamMetrics.length
             : 0;
 
     const homeAwayBalanceScore = clampScore(
-        100 - averageHomeAwayDifference * 50
+        100 - averageExcessHomeAwayDifference * 50
     );
 
     // ----------------------------------------------------------
@@ -363,16 +372,17 @@ export function calculateFairnessMetrics(
         weights.restDayFairness +
         weights.resourceUtilization;
 
-    const overallScore = totalWeight > 0
-        ? clampScore(
-            (
-                homeAwayBalanceScore * weights.homeAwayBalance +
-                travelFairnessScore * weights.travelDistance +
-                restDayFairnessScore * weights.restDayFairness +
-                resourceUtilizationScore * weights.resourceUtilization
-            ) / totalWeight
-        )
-        : 0;
+    const overallScore =
+        scheduledFixtures.length > 0 && totalWeight > 0
+            ? clampScore(
+                (
+                    homeAwayBalanceScore * weights.homeAwayBalance +
+                    travelFairnessScore * weights.travelDistance +
+                    restDayFairnessScore * weights.restDayFairness +
+                    resourceUtilizationScore * weights.resourceUtilization
+                ) / totalWeight
+            )
+            : 0;
 
     return {
 
@@ -395,9 +405,8 @@ export function calculateFairnessMetrics(
 
         averageTravelDistanceKm:
             scheduledFixtures.length > 0
-                ? scheduledFixtures.reduce(
-                    (sum, fixture) =>
-                        sum + fixture.travelDistanceKm,
+                ? teamMetrics.reduce(
+                    (sum, metric) => sum + metric.totalTravelDistanceKm,
                     0
                 ) / (scheduledFixtures.length * 2)
                 : 0,
