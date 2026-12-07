@@ -1,21 +1,23 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { TestBed } from '@angular/core/testing';
 import { StatCard } from './stat-card';
 
 describe('StatCard', () => {
-  let component: StatCard;
-  let fixture: ComponentFixture<StatCard>;
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [StatCard],
+      imports: [StatCard]
     }).compileComponents();
-
-    fixture = TestBed.createComponent(StatCard);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    const fixture = TestBed.createComponent(StatCard);
+
+    // Supply all required inputs before rendering.
+    fixture.componentRef.setInput('label', 'Active Teams');
+    fixture.componentRef.setInput('value', 6);
+
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });

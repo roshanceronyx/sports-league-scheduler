@@ -1,21 +1,29 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { TestBed } from '@angular/core/testing';
 import { ConstraintStatus } from './constraint-status';
 
 describe('ConstraintStatus', () => {
-  let component: ConstraintStatus;
-  let fixture: ComponentFixture<ConstraintStatus>;
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ConstraintStatus],
+      imports: [ConstraintStatus]
     }).compileComponents();
-
-    fixture = TestBed.createComponent(ConstraintStatus);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    const fixture = TestBed.createComponent(ConstraintStatus);
+
+    fixture.componentRef.setInput('validation', {
+      valid: true,
+      totalChecks: 10,
+      passedChecks: 10,
+      failedChecks: 0,
+      errors: [],
+      warnings: [],
+      validatedAt: new Date().toISOString()
+    });
+
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });

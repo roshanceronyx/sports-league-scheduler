@@ -1,1 +1,111 @@
-<p>dashboard works!</p>
+<section class="dashboard-page">
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">LEAGUE OVERVIEW</div>
+      <h1>Dashboard</h1>
+      <p class="page-description">A live overview of your league, schedule and competition balance.</p>
+    </div>
+    <div class="season-context">
+      <span class="season-label">CURRENT SEASON</span>
+      <strong>{{ leagueState.configuration().season }}</strong>
+    </div>
+  </div>
+
+  <section class="kpi-grid" aria-label="League key performance indicators">
+    <app-stat-card label="Total Teams" [value]="leagueState.teams().length" detail="Registered teams" icon="♧" tone="navy" />
+    <app-stat-card label="Active Teams" [value]="leagueState.activeTeamsCount()" detail="Eligible for scheduling" icon="✓" tone="green" />
+    <app-stat-card label="Active Venues" [value]="leagueState.activeVenuesCount()" detail="Available league venues" icon="⌖" tone="gold" />
+    <app-stat-card label="Total Fixtures" [value]="leagueState.totalFixtures()" detail="Generated matchups" icon="▤" tone="blue" />
+    <app-stat-card label="Scheduled Fixtures" [value]="leagueState.scheduledFixtures()" detail="With date, venue and slot" icon="◷" tone="green" />
+    <app-stat-card label="Pending Fixtures" [value]="leagueState.pendingFixtures()" detail="Awaiting resource assignment" icon="…" tone="slate" />
+    <app-stat-card label="Overall Fairness" [value]="fairness() ? (fairness()!.overallScore | number:'1.0-1') + '%' : '—'" detail="Calculated from current fixtures" icon="★" tone="gold" />
+  </section>
+
+  <section class="schedule-panel">
+    <div class="schedule-copy">
+      <div class="schedule-icon">⚽</div>
+      <div>
+        <div class="eyebrow light-eyebrow">SCHEDULING ENGINE</div>
+        <h2>Build your league schedule</h2>
+        <p>Generate round-robin fixtures and assign dates, venues and time slots using your configured constraints.</p>
+      </div>
+    </div>
+    <div class="schedule-actions">
+      <div class="status-line">
+        <span class="status-indicator" [class]="'status-' + leagueState.scheduleStatus().toLowerCase()"></span>
+        <span>{{ scheduleStatusLabel() }}</span>
+      </div>
+      <button class="primary-action" type="button" (click)="generateSchedule()" [disabled]="isGenerating()">
+        @if (isGenerating()) { <span class="button-spinner"></span> Generating… }
+        @else { <span>✦</span> Generate Schedule }
+      </button>
+      <div class="secondary-actions">
+        <button type="button" (click)="loadSampleLeague()" [disabled]="isGenerating()">Load Sample League</button>
+        <button type="button" (click)="resetLeague()" [disabled]="isGenerating()">Reset League</button>
+      </div>
+    </div>
+    @if (isGenerating()) {
+      <div class="progress-track" role="progressbar" aria-label="Schedule generation in progress"><span></span></div>
+    }
+  </section>
+
+  @if (actionMessage()) {
+    <div class="action-message" [class]="'action-message tone-' + actionTone()" role="status">
+      <span class="message-symbol">{{ actionTone() === 'success' ? '✓' : actionTone() === 'error' ? '!' : 'i' }}</span>
+      {{ actionMessage() }}
+      <button type="button" aria-label="Dismiss message" (click)="actionMessage.set('')">×</button>
+    </div>
+  }
+
+  <div class="content-grid">
+    <app-constraint-status [validation]="leagueState.validation()" [hasSchedule]="hasSchedule()" />
+
+    <section class="panel fairness-panel">
+      <div class="panel-heading">
+        <div><h3>Fairness overview</h3><p>Competition balance indicators</p></div>
+        @if (fairness(); as metrics) {
+          <div class="overall-score"><strong>{{ metrics.overallScore | number:'1.0-1' }}</strong><span>/ 100</span></div>
+        } @else { <span class="not-available">Awaiting schedule</span> }
+      </div>
+      @if (fairness(); as metrics) {
+        <div class="fairness-metrics">
+          <div class="metric-row"><div class="metric-label"><span>Home / Away balance</span><strong>{{ metrics.homeAwayBalanceScore | number:'1.0-1' }}%</strong></div><div class="metric-track"><span [style.width.%]="metrics.homeAwayBalanceScore"></span></div></div>
+          <div class="metric-row"><div class="metric-label"><span>Travel fairness</span><strong>{{ metrics.travelFairnessScore | number:'1.0-1' }}%</strong></div><div class="metric-track"><span [style.width.%]="metrics.travelFairnessScore"></span></div></div>
+          <div class="metric-row"><div class="metric-label"><span>Rest-day fairness</span><strong>{{ metrics.restDayFairnessScore | number:'1.0-1' }}%</strong></div><div class="metric-track"><span [style.width.%]="metrics.restDayFairnessScore"></span></div></div>
+          <div class="metric-row"><div class="metric-label"><span>Resource utilization</span><strong>{{ metrics.resourceUtilizationScore | number:'1.0-1' }}%</strong></div><div class="metric-track"><span [style.width.%]="metrics.resourceUtilizationScore"></span></div></div>
+        </div>
+        <p class="fairness-footnote">Scores are calculated by the existing fairness engine from the current fixture set.</p>
+      } @else {
+        <div class="panel-empty"><span class="empty-symbol">◫</span><strong>No fairness data yet</strong><p>Generate a schedule to calculate home/away, travel, rest and resource fairness.</p></div>
+      }
+    </section>
+  </div>
+
+  <section class="panel recent-panel">
+    <div class="panel-heading">
+      <div><h3>Recent fixtures</h3><p>The latest generated match assignments</p></div>
+      <span class="fixture-count">{{ leagueState.totalFixtures() }} total fixtures</span>
+    </div>
+    @if (recentFixtures().length > 0) {
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>ROUND</th><th>HOME TEAM</th><th>AWAY TEAM</th><th>DATE</th><th>VENUE</th><th>STATUS</th></tr></thead>
+          <tbody>
+            @for (fixture of recentFixtures(); track fixture.id) {
+              <tr>
+                <td><span class="round-chip">R{{ fixture.round }}</span></td>
+                <td class="team-cell">{{ fixture.homeTeam }}</td>
+                <td class="team-cell">{{ fixture.awayTeam }}</td>
+                <td>{{ fixture.date }}</td>
+                <td>{{ fixture.venue }}</td>
+                <td><span class="fixture-status" [class]="'fixture-' + fixture.status.toLowerCase()">{{ fixture.status.replaceAll('_', ' ') }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="panel-empty recent-empty"><span class="empty-symbol">▤</span><strong>No fixtures generated</strong><p>Your fixture list will appear here after the scheduling engine runs successfully.</p><button type="button" class="text-action" (click)="generateSchedule()" [disabled]="isGenerating()">Generate your first schedule →</button></div>
+    }
+  </section>
+</section>

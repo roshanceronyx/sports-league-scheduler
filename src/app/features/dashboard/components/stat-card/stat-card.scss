@@ -1,0 +1,11 @@
+:host { display: block; min-width: 0; }
+.stat-card { height: 100%; min-height: 126px; padding: 18px 19px; border: 1px solid #e8ebf1; border-radius: 13px; background: #fff; box-shadow: 0 2px 8px rgb(22 34 57 / 3%); }
+.stat-topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stat-label { color: #748097; font-size: 11px; font-weight: 650; letter-spacing: .15px; }
+.stat-icon { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 9px; background: #f0f3fa; color: #34486f; font-size: 16px; }
+.stat-value { margin-top: 13px; color: #17243d; font-size: clamp(24px, 2vw, 29px); font-weight: 750; line-height: 1; letter-spacing: -.8px; font-variant-numeric: tabular-nums; }
+.stat-detail { margin-top: 8px; color: #98a1b1; font-size: 10px; }
+.tone-gold .stat-icon { background: #fbf4e4; color: #a87a25; }
+.tone-blue .stat-icon { background: #edf2ff; color: #5272c8; }
+.tone-green .stat-icon { background: #eaf7f0; color: #21875b; }
+.tone-slate .stat-icon { background: #f0f2f5; color: #66738a; }

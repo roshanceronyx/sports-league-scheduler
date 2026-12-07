@@ -1,9 +1,13 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
+import type { ScheduleValidationResult } from '../../../../core/models/league.models';
 
 @Component({
-  imports: [],
   selector: 'app-constraint-status',
-  styleUrl: './constraint-status.scss',
+  standalone: true,
   templateUrl: './constraint-status.html',
+  styleUrl: './constraint-status.scss',
 })
-export class ConstraintStatus {}
+export class ConstraintStatus {
+  readonly validation = input.required<ScheduleValidationResult>();
+  readonly hasSchedule = input(false);
+}

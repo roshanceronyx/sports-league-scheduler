@@ -1,1 +1,38 @@
-<p>constraint-status works!</p>
+<section class="constraint-card">
+  <div class="section-heading">
+    <div>
+      <h3>Constraint validation</h3>
+      <p>Hard-rule checks for the current schedule</p>
+    </div>
+    @if (hasSchedule()) {
+      <span class="validation-pill" [class.valid]="validation().valid" [class.invalid]="!validation().valid">
+        <span class="pill-dot"></span>{{ validation().valid ? 'All checks passed' : 'Issues found' }}
+      </span>
+    } @else {
+      <span class="validation-pill neutral">Not validated</span>
+    }
+  </div>
+
+  <div class="validation-stats">
+    <div><strong>{{ validation().totalChecks }}</strong><span>Total checks</span></div>
+    <div><strong class="passed-value">{{ validation().passedChecks }}</strong><span>Passed</span></div>
+    <div><strong class="failed-value">{{ validation().failedChecks }}</strong><span>Failed</span></div>
+  </div>
+
+  @if (!hasSchedule()) {
+    <div class="validation-empty">Generate a schedule to run and review its constraint checks.</div>
+  } @else if (validation().errors.length === 0) {
+    <div class="validation-success"><span>✓</span> No validation errors reported.</div>
+  } @else {
+    <div class="validation-errors" aria-label="Validation errors">
+      @for (issue of validation().errors; track issue.id) {
+        <div class="validation-error">
+          <span class="error-mark">!</span>
+          <div><strong>{{ issue.category.replaceAll('_', ' ') }}</strong><p>{{ issue.message }}</p>
+            @if (issue.suggestion) { <small>{{ issue.suggestion }}</small> }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>

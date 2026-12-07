@@ -1,9 +1,15 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
-  imports: [],
   selector: 'app-stat-card',
-  styleUrl: './stat-card.scss',
+  standalone: true,
   templateUrl: './stat-card.html',
+  styleUrl: './stat-card.scss',
 })
-export class StatCard {}
+export class StatCard {
+  readonly label = input.required<string>();
+  readonly value = input.required<string | number>();
+  readonly detail = input<string>('');
+  readonly icon = input<string>('•');
+  readonly tone = input<'navy' | 'gold' | 'blue' | 'green' | 'slate'>('navy');
+}
