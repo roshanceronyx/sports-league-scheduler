@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import type { Fixture, ScheduleStatus } from '../../../core/models/league.models';
 import { LeagueStateService } from '../../../core/services/league-state';
 import { ConstraintStatus } from '../components/constraint-status/constraint-status';
@@ -18,12 +20,13 @@ interface RecentFixture {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, StatCard, ConstraintStatus],
+  imports: [CommonModule, MatDialogModule, StatCard, ConstraintStatus],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
 export class DashboardComponent {
   readonly leagueState = inject(LeagueStateService);
+  private readonly dialog = inject(MatDialog);
   readonly isGenerating = signal(false);
   readonly actionMessage = signal('');
   readonly actionTone = signal<'success' | 'warning' | 'error' | 'info'>('info');
@@ -66,7 +69,25 @@ export class DashboardComponent {
 
   generateSchedule(): void {
     if (this.isGenerating()) return;
+    if (this.leagueState.fixtures().length > 0) {
+      this.dialog.open(ConfirmDialog, {
+        width: 'min(440px, calc(100vw - 32px))',
+        data: {
+          title: 'Regenerate schedule?',
+          message: 'A schedule already exists. Generating again will replace the current fixtures and reports. Continue?',
+          confirmText: 'Regenerate schedule',
+          danger: true,
+        },
+      }).afterClosed().subscribe(confirmed => {
+        if (confirmed) this.runScheduleGeneration();
+      });
+      return;
+    }
+    this.runScheduleGeneration();
+  }
 
+  private runScheduleGeneration(): void {
+    if (this.isGenerating()) return;
     this.isGenerating.set(true);
     this.actionMessage.set('Preparing the scheduler…');
     this.actionTone.set('info');
@@ -95,15 +116,37 @@ export class DashboardComponent {
   }
 
   loadSampleLeague(): void {
-    this.leagueState.loadSampleLeague();
-    this.actionTone.set('success');
-    this.actionMessage.set('Sample league configuration loaded. Generate a schedule to create fixtures.');
+    this.dialog.open(ConfirmDialog, {
+      width: 'min(440px, calc(100vw - 32px))',
+      data: {
+        title: 'Load sample league?',
+        message: 'This replaces the current teams, venues, dates and availability, and clears generated fixtures. Continue?',
+        confirmText: 'Load sample league',
+        danger: true,
+      },
+    }).afterClosed().subscribe(confirmed => {
+      if (!confirmed) return;
+      this.leagueState.loadSampleLeague();
+      this.actionTone.set('success');
+      this.actionMessage.set('Sample league configuration loaded. Generate a schedule to create fixtures.');
+    });
   }
 
   resetLeague(): void {
-    this.leagueState.resetToSampleData();
-    this.actionTone.set('info');
-    this.actionMessage.set('League reset to the original sample configuration. Generated fixtures were cleared.');
+    this.dialog.open(ConfirmDialog, {
+      width: 'min(440px, calc(100vw - 32px))',
+      data: {
+        title: 'Reset league?',
+        message: 'This restores the original sample league configuration and clears generated fixtures. This action cannot be undone.',
+        confirmText: 'Reset league',
+        danger: true,
+      },
+    }).afterClosed().subscribe(confirmed => {
+      if (!confirmed) return;
+      this.leagueState.resetToSampleData();
+      this.actionTone.set('info');
+      this.actionMessage.set('League reset to the original sample configuration. Generated fixtures were cleared.');
+    });
   }
 
   statusLabel(status: ScheduleStatus): string {

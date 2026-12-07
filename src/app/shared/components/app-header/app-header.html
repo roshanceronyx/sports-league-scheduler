@@ -1,43 +1,19 @@
 <header class="topbar">
   <div class="topbar-left">
-    <button
-      class="menu-button"
-      type="button"
-      aria-label="Toggle navigation"
-      (click)="menuToggle.emit()"
-    >
-      <span></span>
-      <span></span>
-      <span></span>
+    <button class="menu-button" type="button" aria-label="Open navigation menu" aria-controls="primary-navigation" (click)="menuToggle.emit()">
+      <span></span><span></span><span></span>
     </button>
-
-    <div class="breadcrumb">
-      <span>Workspace</span>
-      <span class="breadcrumb-separator">/</span>
-      <strong>Sports League</strong>
+    <div class="breadcrumb" aria-label="Breadcrumb">
+      <span>Workspace</span><span class="breadcrumb-separator" aria-hidden="true">/</span><strong>Sports League</strong>
     </div>
   </div>
-
   <div class="topbar-right">
-    <div class="season-badge">
-      <span class="status-dot"></span>
-      2026 Season
-    </div>
-
-    <button class="icon-button" type="button" aria-label="Notifications">
-      ♧
-      <span class="notification-dot"></span>
-    </button>
-
-    <div class="header-divider"></div>
-
-    <a class="header-profile" routerLink="/dashboard">
-      <div class="header-avatar">RD</div>
-      <div class="header-user-copy">
-        <strong>League Admin</strong>
-        <span>Administrator</span>
-      </div>
-      <span class="profile-chevron">⌄</span>
+    <div class="season-badge"><span class="status-dot" aria-hidden="true"></span><span>2026 Season</span></div>
+    <div class="header-divider" aria-hidden="true"></div>
+    <a class="header-profile" routerLink="/dashboard" aria-label="League Admin profile, return to dashboard">
+      <div class="header-avatar" aria-hidden="true">LA</div>
+      <div class="header-user-copy"><strong>League Admin</strong><span>Administrator</span></div>
+      <span class="profile-chevron" aria-hidden="true">⌄</span>
     </a>
   </div>
 </header>

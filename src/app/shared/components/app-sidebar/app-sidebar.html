@@ -23,7 +23,7 @@
   <span class="workspace-chevron">⌄</span>
 </div>
 
-<nav class="sidebar-navigation" aria-label="Main navigation">
+<nav id="primary-navigation" class="sidebar-navigation" aria-label="Main navigation">
   <span class="nav-section-label">WORKSPACE</span>
 
   @for (item of primaryNavigation; track item.route) {
@@ -31,10 +31,11 @@
       class="nav-item"
       [routerLink]="item.route"
       routerLinkActive="active"
+      ariaCurrentWhenActive="page"
       [routerLinkActiveOptions]="{ exact: true }"
       (click)="onNavigate()"
     >
-      <span class="nav-icon">{{ item.icon }}</span>
+      <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span>
       <span>{{ item.label }}</span>
     </a>
   }
@@ -46,10 +47,11 @@
       class="nav-item"
       [routerLink]="item.route"
       routerLinkActive="active"
+      ariaCurrentWhenActive="page"
       [routerLinkActiveOptions]="{ exact: true }"
       (click)="onNavigate()"
     >
-      <span class="nav-icon">{{ item.icon }}</span>
+      <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span>
       <span>{{ item.label }}</span>
     </a>
   }
@@ -61,10 +63,11 @@
       class="nav-item"
       [routerLink]="item.route"
       routerLinkActive="active"
+      ariaCurrentWhenActive="page"
       [routerLinkActiveOptions]="{ exact: true }"
       (click)="onNavigate()"
     >
-      <span class="nav-icon">{{ item.icon }}</span>
+      <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span>
       <span>{{ item.label }}</span>
     </a>
   }

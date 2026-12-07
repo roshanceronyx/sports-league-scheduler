@@ -19,3 +19,6 @@ h1 { margin:7px 0 5px; font-size:28px; letter-spacing:-.7px; }
 .empty-state { padding:45px 20px; text-align:center; color:#8792a6; }.empty-state mat-icon { font-size:34px; width:34px; height:34px; color:#a9b4c7; }.empty-state h3 { color:#263550; margin:10px 0 5px; }.empty-state p { font-size:12px; }
 @media(max-width:760px) { .page-heading { align-items:flex-start; flex-direction:column; } .summary-strip { gap:8px; }.summary-strip div { padding:13px; }.summary-strip strong { font-size:20px; }.team-form { grid-template-columns:1fr; }.form-actions { grid-column:1; }.table-card { padding-top:16px; }.table-heading { padding:0 15px 14px; } }
 @media(max-width:460px) { .summary-strip { grid-template-columns:1fr; } h1 { font-size:24px; } }
+
+:host{min-width:0}.editor-card,.table-card{box-shadow:var(--league-shadow)!important}.table-scroll{max-width:100%}
+@media(max-width:560px){.summary-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.summary-strip div:last-child{grid-column:1/-1}.summary-strip strong{font-size:19px}.page-heading h1,h1{font-size:25px}}

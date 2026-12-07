@@ -1,13 +1,14 @@
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="application-shell">
-  <div
+  <button
     class="mobile-backdrop"
+    type="button"
     [class.visible]="mobileMenuOpen()"
+    [attr.aria-hidden]="!mobileMenuOpen()"
+    [attr.tabindex]="mobileMenuOpen() ? 0 : -1"
+    aria-label="Close navigation menu"
     (click)="closeMobileMenu()"
-    (keydown.escape)="closeMobileMenu()"
-    role="button"
-    tabindex="-1"
-    aria-label="Close navigation"
-  ></div>
+  ></button>
 
   <aside
     class="sidebar-container"
@@ -18,11 +19,8 @@
 
   <div class="main-container">
     <app-app-header (menuToggle)="toggleMobileMenu()" />
-
-    <main class="page-content">
-      <div class="page-content-inner">
-        <router-outlet />
-      </div>
+    <main id="main-content" class="page-content" tabindex="-1">
+      <div class="page-content-inner"><router-outlet /></div>
     </main>
   </div>
 </div>

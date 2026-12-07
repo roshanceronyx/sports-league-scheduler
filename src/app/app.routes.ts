@@ -7,6 +7,7 @@ import { AvailabilityManagement } from './features/configuration/availability/av
 import { FixturesPage } from './features/fixtures/fixtures-page/fixtures-page';
 import { FixturesCalendar } from './features/fixtures/components/fixtures-calendar/fixtures-calendar';
 import { FairnessReport } from './features/fairness-report/fairness-report/fairness-report';
+import { NotFoundPage } from './features/not-found/not-found';
 
 export const routes: Routes = [
   {
@@ -51,6 +52,7 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: 'dashboard',
+    component: NotFoundPage,
+    title: 'Page Not Found | LeagueFlow',
   },
 ];
