@@ -1,1 +1,26 @@
-<p>availability-management works!</p>
+<section class="page-heading"><div><span class="eyebrow">LEAGUE CONFIGURATION</span><h1>Availability Management</h1><p>Block dates and match time slots when teams or venues are unavailable.</p></div></section>
+<div class="info-banner"><mat-icon>info</mat-icon><span>Availability restrictions are applied by the scheduling engine. Saving changes invalidates any previously generated schedule so it can be regenerated using the updated constraints.</span></div>
+<mat-card class="selector-card">
+  <div class="selector-grid">
+    <mat-form-field appearance="outline"><mat-label>Configure availability for</mat-label><mat-select [value]="entityType()" (selectionChange)="changeType($event.value)"><mat-option value="team">Team</mat-option><mat-option value="venue">Venue</mat-option></mat-select></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Select {{entityType()}}</mat-label><mat-select [value]="selectedId()" (selectionChange)="selectEntity($event.value)"><mat-option value="">Choose {{entityType()}}</mat-option>@for(item of entityOptions();track item.id){<mat-option [value]="item.id">{{item.name}}{{item.active?'':' (Inactive)'}}</mat-option>}</mat-select></mat-form-field>
+  </div>
+  @if(selectedEntity(); as entity){
+    <div class="selected-summary"><div class="entity-avatar"><mat-icon>{{entityType()==='team'?'groups':'stadium'}}</mat-icon></div><div><strong>{{entity.name}}</strong><span>{{entityType()==='team'?'Team':'Venue'}} · {{entity.active?'Active':'Inactive'}}</span></div><span class="restriction-count">{{unavailableDates().length+unavailableSlots().length}} restrictions</span></div>
+  }
+</mat-card>
+@if(selectedEntity()){
+  <div class="availability-grid">
+    <mat-card class="availability-card">
+      <div class="card-heading"><div><span class="step">01</span><div><h2>Unavailable dates</h2><p>Prevent scheduling on selected calendar dates.</p></div></div><span class="selected-count">{{unavailableDates().length}} selected</span></div>
+      @if(state.availableDates().length){<div class="option-list">@for(date of state.availableDates();track date.id){<div class="option-row" [class.disabled-option]="!date.active"><mat-checkbox [checked]="isDateUnavailable(date.id)" [disabled]="!date.active" (change)="toggleDate(date.id,$event.checked)"><span class="option-title">{{date.label}}</span><span class="option-subtitle">{{date.date}}</span></mat-checkbox><span class="active-label" [class.off]="!date.active">{{date.active?'Available':'Inactive date'}}</span></div>}</div>}@else{<div class="empty-inline">No schedule dates configured yet.</div>}
+    </mat-card>
+    <mat-card class="availability-card">
+      <div class="card-heading"><div><span class="step">02</span><div><h2>Unavailable time slots</h2><p>Block recurring match windows.</p></div></div><span class="selected-count">{{unavailableSlots().length}} selected</span></div>
+      @if(state.timeSlots().length){<div class="option-list">@for(slot of state.timeSlots();track slot.id){<div class="option-row" [class.disabled-option]="!slot.active"><mat-checkbox [checked]="isSlotUnavailable(slot.id)" [disabled]="!slot.active" (change)="toggleSlot(slot.id,$event.checked)"><span class="option-title">{{slot.name}}</span><span class="option-subtitle">{{slot.startTime}} – {{slot.endTime}}</span></mat-checkbox><span class="active-label" [class.off]="!slot.active">{{slot.active?'Available':'Inactive slot'}}</span></div>}</div>}@else{<div class="empty-inline">No time slots configured yet.</div>}
+    </mat-card>
+  </div>
+  <div class="save-bar"><div><strong>Review your restrictions</strong><span>{{unavailableDates().length}} dates and {{unavailableSlots().length}} time slots blocked for this {{entityType()}}.</span></div><div><button mat-button type="button" (click)="reset()">Clear selections</button><button mat-flat-button color="primary" type="button" (click)="save()"><mat-icon>save</mat-icon> Save availability</button></div></div>
+}@else{
+  <mat-card class="empty-selection"><div class="empty-icon"><mat-icon>event_available</mat-icon></div><h2>Select a {{entityType()}}</h2><p>Choose a {{entityType()}} above to view and edit its unavailable dates and time slots.</p></mat-card>
+}

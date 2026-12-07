@@ -1,1 +1,35 @@
-<p>team-management works!</p>
+<section class="page-heading">
+  <div><span class="eyebrow">LEAGUE CONFIGURATION</span><h1>Team Management</h1><p>Manage participating teams, home venues and team locations.</p></div>
+  <button mat-flat-button color="primary" (click)="openAdd()"><mat-icon>add</mat-icon> Add team</button>
+</section>
+<div class="summary-strip">
+  <div><span>Total teams</span><strong>{{ state.teams().length }}</strong></div>
+  <div><span>Active teams</span><strong>{{ activeTeams() }}</strong></div>
+  <div><span>Inactive teams</span><strong>{{ state.teams().length - activeTeams() }}</strong></div>
+</div>
+@if (showForm()) {
+  <mat-card class="editor-card">
+    <mat-card-header><mat-card-title>{{ editingId() ? 'Edit team' : 'Add a team' }}</mat-card-title><mat-card-subtitle>Team identity and home-ground details</mat-card-subtitle></mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="save()" class="team-form">
+        <mat-form-field appearance="outline"><mat-label>Team name</mat-label><input matInput formControlName="name" placeholder="e.g. Wakad Warriors"><mat-error>Team name is required (60 characters max).</mat-error></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Short code</mat-label><input matInput formControlName="shortName" maxlength="5" placeholder="WAK"><mat-hint>Up to 5 letters or numbers</mat-hint><mat-error>Enter a short code using letters or numbers.</mat-error></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>City / Area</mat-label><input matInput formControlName="city"><mat-error>City or area is required.</mat-error></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Home venue</mat-label><mat-select formControlName="homeVenueId"><mat-option [value]="''">Select a venue</mat-option>@for (venue of state.venues(); track venue.id) { <mat-option [value]="venue.id" [disabled]="!venue.active">{{ venue.name }}{{ venue.active ? '' : ' (Inactive)' }}</mat-option> }</mat-select><mat-error>Select a home venue.</mat-error></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Latitude</mat-label><input matInput type="number" formControlName="latitude"></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Longitude</mat-label><input matInput type="number" formControlName="longitude"></mat-form-field>
+        <div class="form-actions"><button mat-button type="button" (click)="cancel()">Cancel</button><button mat-flat-button color="primary" type="submit">{{ editingId() ? 'Save changes' : 'Add team' }}</button></div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}
+<mat-card class="table-card">
+  <div class="table-heading"><div><h2>League teams</h2><p>Team records currently stored in this league</p></div><span class="count-pill">{{ state.teams().length }} teams</span></div>
+  @if (state.teams().length) {
+    <div class="table-scroll"><table><thead><tr><th>TEAM</th><th>LOCATION</th><th>HOME VENUE</th><th>STATUS</th><th class="actions-col">ACTIONS</th></tr></thead><tbody>
+      @for (team of state.teams(); track team.id) {
+        <tr><td><div class="team-cell"><span class="team-avatar">{{ team.shortName.slice(0,2) }}</span><div><strong>{{ team.name }}</strong><small>{{ team.shortName }}</small></div></div></td><td>{{ team.city }}<small class="subline">{{ team.location.latitude | number:'1.3-3' }}, {{ team.location.longitude | number:'1.3-3' }}</small></td><td>{{ homeVenueName(team.homeVenueId) }}</td><td><span class="status" [class.inactive]="!team.active">{{ team.active ? 'Active' : 'Inactive' }}</span></td><td><div class="row-actions"><button mat-button type="button" (click)="edit(team)">Edit</button><button mat-button type="button" (click)="toggle(team)">{{ team.active ? 'Deactivate' : 'Activate' }}</button><button mat-icon-button type="button" aria-label="Delete team" (click)="remove(team)"><mat-icon>delete_outline</mat-icon></button></div></td></tr>
+      }
+    </tbody></table></div>
+  } @else { <div class="empty-state"><mat-icon>groups</mat-icon><h3>No teams yet</h3><p>Add your first team to configure the league.</p><button mat-flat-button color="primary" (click)="openAdd()">Add team</button></div> }
+</mat-card>
