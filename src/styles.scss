@@ -1,66 +1,55 @@
 @use '@angular/material' as mat;
 
+$league-navy: #14213c;
+$league-navy-deep: #101a30;
+$league-gold: #d8b36e;
+
 html {
   height: 100%;
-
-  @include mat.theme(
-    (
-      color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
-      ),
-      typography: Roboto,
-      density: 0,
-    )
-  );
+  @include mat.theme((
+    color: (primary: mat.$azure-palette, tertiary: mat.$blue-palette),
+    typography: Roboto,
+    density: 0,
+  ));
 }
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  width: 100%;
-  min-height: 100%;
-  margin: 0;
-}
-
+* { box-sizing: border-box; }
+html, body { width: 100%; min-height: 100%; margin: 0; }
 body {
   color-scheme: light;
-  background: #f5f7fb;
+  background: #f4f6fa;
   color: #202b42;
-  font-family:
-    Inter,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    Roboto,
-    Arial,
-    sans-serif;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
   font-size: 14px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-
-button,
-input,
-textarea,
-select {
-  font: inherit;
+button, input, textarea, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, [tabindex]:focus-visible, .mat-mdc-button:focus-visible {
+  outline: 3px solid rgb(216 179 110 / 75%);
+  outline-offset: 3px;
 }
-
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
+::selection { background: #e8ddc6; color: #17243d; }
+:root {
+  --league-navy: #14213c;
+  --league-navy-deep: #101a30;
+  --league-gold: #d8b36e;
+  --league-ink: #1d2b45;
+  --league-muted: #718096;
+  --league-border: #e5eaf1;
+  --league-surface: #fff;
+  --league-page: #f4f6fa;
+  --league-radius: 14px;
+  --league-shadow: 0 4px 18px rgb(20 33 60 / 5%);
 }
-
-a:focus-visible,
-button:focus-visible {
-  outline: 3px solid rgb(84 120 245 / 35%);
-  outline-offset: 2px;
-}
-
-::selection {
-  background: #dce5ff;
-  color: #20366f;
+.mat-mdc-card { border-radius: var(--league-radius) !important; }
+.mat-mdc-raised-button, .mat-mdc-unelevated-button { min-height: 40px; border-radius: 9px !important; font-weight: 650 !important; }
+.mat-mdc-outlined-button { min-height: 40px; border-radius: 9px !important; }
+.mat-mdc-form-field { min-width: 0; }
+.mat-mdc-form-field-subscript-wrapper { font-size: 11px; }
+.mat-mdc-snack-bar-container { --mdc-snackbar-container-shape: 10px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

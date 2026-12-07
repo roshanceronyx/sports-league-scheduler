@@ -1,1 +1,5 @@
-<p>fixtures-page works!</p>
+<section class="page-head"><div><span class="eyebrow">LEAGUE OPERATIONS</span><h1>Fixtures</h1><p>Review, filter and export your generated match schedule.</p></div><button mat-flat-button color="primary" type="button" (click)="exportCsv()" [disabled]="filteredFixtures().length===0"><mat-icon>download</mat-icon> Export CSV</button></section>
+<div class="summary-row"><div class="summary-card"><span>Total fixtures</span><strong>{{state.totalFixtures()}}</strong></div><div class="summary-card"><span>Scheduled</span><strong>{{state.scheduledFixtures()}}</strong></div><div class="summary-card"><span>Pending</span><strong>{{state.pendingFixtures()}}</strong></div><div class="summary-card"><span>Completed</span><strong>{{state.completedFixtures()}}</strong></div></div>
+<app-fixture-filters (filtersChange)="filters.set($event)" />
+<div class="list-heading"><div><h2>Match schedule</h2><p>{{filteredFixtures().length}} matching fixtures</p></div><mat-form-field appearance="outline" class="search"><mat-label>Search fixtures</mat-label><mat-icon matPrefix>search</mat-icon><input matInput [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Team, venue, date or round"></mat-form-field></div>
+<app-fixtures-table [fixtures]="filteredFixtures()" />

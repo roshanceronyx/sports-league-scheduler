@@ -1,1 +1,10 @@
-<p>fixture-filters works!</p>
+<section class="filter-panel">
+  <div class="filter-heading"><div><h3>Filter fixtures</h3><p>Refine the generated schedule</p></div><button mat-button color="primary" type="button" (click)="clear()">Clear filters</button></div>
+  <div class="filter-grid">
+    <mat-form-field appearance="outline"><mat-label>Team</mat-label><mat-select [(ngModel)]="filters.teamId" (selectionChange)="update()"><mat-option [value]="null">All teams</mat-option>@for (team of state.teams(); track team.id) {<mat-option [value]="team.id">{{team.name}}</mat-option>}</mat-select></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Round</mat-label><mat-select [(ngModel)]="filters.roundNumber" (selectionChange)="update()"><mat-option [value]="null">All rounds</mat-option>@for (round of rounds(); track round) {<mat-option [value]="round">Round {{round}}</mat-option>}</mat-select></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Date</mat-label><mat-select [(ngModel)]="filters.dateId" (selectionChange)="update()"><mat-option [value]="null">All dates</mat-option>@for (date of state.availableDates(); track date.id) {<mat-option [value]="date.id">{{date.label || date.date}}</mat-option>}</mat-select></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Venue</mat-label><mat-select [(ngModel)]="filters.venueId" (selectionChange)="update()"><mat-option [value]="null">All venues</mat-option>@for (venue of state.venues(); track venue.id) {<mat-option [value]="venue.id">{{venue.name}}</mat-option>}</mat-select></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Match status</mat-label><mat-select [(ngModel)]="filters.status" (selectionChange)="update()">@for (status of statuses; track status) {<mat-option [value]="status">{{status === 'ALL' ? 'All statuses' : status}}</mat-option>}</mat-select></mat-form-field>
+  </div>
+</section>

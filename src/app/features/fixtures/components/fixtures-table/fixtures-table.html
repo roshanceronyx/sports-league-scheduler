@@ -1,1 +1,10 @@
-<p>fixtures-table works!</p>
+@if (fixtures.length) {<div class="table-wrap"><table mat-table [dataSource]="dataSource" matSort class="fixture-table">
+<ng-container matColumnDef="round"><th mat-header-cell *matHeaderCellDef mat-sort-header>Round</th><td mat-cell *matCellDef="let f">R{{f.roundNumber}}</td></ng-container>
+<ng-container matColumnDef="home"><th mat-header-cell *matHeaderCellDef mat-sort-header>Home team</th><td mat-cell *matCellDef="let f">{{teamName(f.homeTeamId)}}</td></ng-container>
+<ng-container matColumnDef="away"><th mat-header-cell *matHeaderCellDef mat-sort-header>Away team</th><td mat-cell *matCellDef="let f">{{teamName(f.awayTeamId)}}</td></ng-container>
+<ng-container matColumnDef="date"><th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th><td mat-cell *matCellDef="let f">{{f.assignment?.date ? (f.assignment?.date | date:'dd MMM yyyy':'UTC') : 'Unassigned'}}</td></ng-container>
+<ng-container matColumnDef="venue"><th mat-header-cell *matHeaderCellDef mat-sort-header>Venue</th><td mat-cell *matCellDef="let f">{{venueName(f.assignment?.venueId)}}</td></ng-container>
+<ng-container matColumnDef="time"><th mat-header-cell *matHeaderCellDef mat-sort-header>Time</th><td mat-cell *matCellDef="let f">{{f.assignment?.startTime ?? '—'}}@if(f.assignment?.endTime){ – {{f.assignment?.endTime}}}</td></ng-container>
+<ng-container matColumnDef="distance"><th mat-header-cell *matHeaderCellDef mat-sort-header>Travel</th><td mat-cell *matCellDef="let f">{{f.travelDistanceKm | number:'1.1-1'}} km</td></ng-container>
+<ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th><td mat-cell *matCellDef="let f"><span class="status" [class.scheduled]="f.status==='SCHEDULED'" [class.completed]="f.status==='COMPLETED'" [class.cancelled]="f.status==='CANCELLED'">{{f.status}}</span></td></ng-container>
+<tr mat-header-row *matHeaderRowDef="columns"></tr><tr mat-row *matRowDef="let row; columns:columns"></tr></table><mat-paginator [pageSizeOptions]="[5,10,20]" [pageSize]="10" showFirstLastButtons /></div>} @else {<div class="empty"><div class="empty-icon">⚽</div><h3>No fixtures to display</h3><p>Generate a schedule from the dashboard to populate this table.</p></div>}
