@@ -32,10 +32,6 @@ import {
     calculateFairnessMetrics
 } from '../engine/fairness.engine';
 
-// ============================================================
-// SERVICE-LEVEL VIEW MODELS
-// ============================================================
-
 export interface TeamAvailabilitySummary {
     teamId: string;
     teamName: string;
@@ -60,10 +56,6 @@ export interface VenueAvailabilitySummary {
     unavailableTimeSlots: number;
 }
 
-// ============================================================
-// LOCAL STORAGE MODELS
-// ============================================================
-
 interface PersistedLeagueState {
     version: number;
     savedAt: string;
@@ -77,17 +69,9 @@ interface PersistedLeagueState {
     scheduleStatus: ScheduleStatus;
 }
 
-// ============================================================
-// STORAGE CONFIGURATION
-// ============================================================
-
 const STORAGE_KEY = 'sports-league-scheduler:v1';
 
 const STORAGE_VERSION = 1;
-
-// ============================================================
-// VALIDATION HELPERS
-// ============================================================
 
 function isRecord(
     value: unknown
@@ -135,16 +119,10 @@ function isSchedulingResult(
     );
 }
 
-/**
- * Creates a JSON-safe deep copy of domain data.
- */
 function deepClone<T>(value: T): T {
     return JSON.parse(JSON.stringify(value)) as T;
 }
 
-/**
- * Initial state before a schedule has been generated.
- */
 function createEmptyValidation(): ScheduleValidationResult {
     return {
         valid: false,
@@ -157,18 +135,10 @@ function createEmptyValidation(): ScheduleValidationResult {
     };
 }
 
-// ============================================================
-// LEAGUE STATE SERVICE
-// ============================================================
-
 @Injectable({
     providedIn: 'root'
 })
 export class LeagueStateService {
-
-    // ==========================================================
-    // PRIVATE WRITABLE SIGNALS
-    // ==========================================================
 
     private readonly _configuration =
         signal<LeagueConfiguration>(
@@ -209,10 +179,6 @@ export class LeagueStateService {
     private readonly _scheduleStatus =
         signal<ScheduleStatus>('NOT_GENERATED');
 
-    // ==========================================================
-    // PUBLIC READ-ONLY SIGNALS
-    // ==========================================================
-
     readonly configuration = this._configuration.asReadonly();
 
     readonly teams = this._teams.asReadonly();
@@ -232,10 +198,6 @@ export class LeagueStateService {
 
     readonly scheduleStatus =
         this._scheduleStatus.asReadonly();
-
-    // ==========================================================
-    // COMPUTED PROPERTIES
-    // ==========================================================
 
     readonly activeTeamsCount = computed(
         () => this._teams().filter(team => team.active).length
@@ -417,21 +379,10 @@ export class LeagueStateService {
             fairnessScore: this.overallFairnessScore()
         }));
 
-    // ==========================================================
-    // CONSTRUCTOR
-    // ==========================================================
-
     constructor() {
         this.loadFromStorage();
     }
 
-    // ==========================================================
-    // LEAGUE DATA ACCESS
-    // ==========================================================
-
-    /**
-     * Returns a complete league snapshot for the engine.
-     */
     getLeagueData(): LeagueData {
 
         return {
@@ -449,9 +400,6 @@ export class LeagueStateService {
         };
     }
 
-    /**
-     * Updates configuration and invalidates an old schedule.
-     */
     updateConfiguration(
         configuration: LeagueConfiguration
     ): void {
@@ -464,10 +412,6 @@ export class LeagueStateService {
 
         this.persist();
     }
-
-    // ==========================================================
-    // TEAM CRUD
-    // ==========================================================
 
     addTeam(team: Team): boolean {
 
@@ -567,10 +511,6 @@ export class LeagueStateService {
         return true;
     }
 
-    // ==========================================================
-    // VENUE CRUD
-    // ==========================================================
-
     addVenue(venue: Venue): boolean {
 
         if (this._venues().some(item => item.id === venue.id)) {
@@ -668,10 +608,6 @@ export class LeagueStateService {
         return true;
     }
 
-    // ==========================================================
-    // DATE CRUD
-    // ==========================================================
-
     addDate(date: ScheduleDate): boolean {
 
         if (
@@ -756,10 +692,6 @@ export class LeagueStateService {
 
         return true;
     }
-
-    // ==========================================================
-    // TIME SLOT CRUD
-    // ==========================================================
 
     addTimeSlot(slot: TimeSlot): boolean {
 
@@ -846,10 +778,6 @@ export class LeagueStateService {
         return true;
     }
 
-    // ==========================================================
-    // TEAM AVAILABILITY
-    // ==========================================================
-
     configureTeamAvailability(
         teamId: string,
         unavailableDateIds: string[],
@@ -897,10 +825,6 @@ export class LeagueStateService {
 
         return true;
     }
-
-    // ==========================================================
-    // VENUE AVAILABILITY
-    // ==========================================================
 
     configureVenueAvailability(
         venueId: string,
@@ -950,15 +874,6 @@ export class LeagueStateService {
         return true;
     }
 
-    // ==========================================================
-    // SCHEDULING ENGINE INTEGRATION
-    // ==========================================================
-
-    /**
-     * Generates a schedule using the existing scheduling engine.
-     *
-     * No fixtures or success results are fabricated here.
-     */
     generateSchedule(): SchedulingResult {
 
         this._scheduleStatus.set('GENERATING');
@@ -987,9 +902,6 @@ export class LeagueStateService {
         return result;
     }
 
-    /**
-     * Independently validates the current fixtures.
-     */
     validateCurrentSchedule(): ScheduleValidationResult {
 
         const result = validateSchedule(
@@ -1011,9 +923,6 @@ export class LeagueStateService {
         return result;
     }
 
-    /**
-     * Clears all generated scheduling information.
-     */
     clearGeneratedSchedule(): void {
 
         this.invalidateSchedule();
@@ -1021,13 +930,6 @@ export class LeagueStateService {
         this.persist();
     }
 
-    // ==========================================================
-    // SAMPLE LEAGUE
-    // ==========================================================
-
-    /**
-     * Restores the original six-team sample league.
-     */
     loadSampleLeague(): void {
 
         const sample = deepClone(MOCK_LEAGUE_DATA);
@@ -1047,16 +949,9 @@ export class LeagueStateService {
         this.persist();
     }
 
-    /**
-     * Alias for restoring sample data.
-     */
     resetToSampleData(): void {
         this.loadSampleLeague();
     }
-
-    // ==========================================================
-    // INTERNAL STATE MANAGEMENT
-    // ==========================================================
 
     private invalidateSchedule(): void {
 
@@ -1071,13 +966,6 @@ export class LeagueStateService {
         this._scheduleStatus.set('NOT_GENERATED');
     }
 
-    // ==========================================================
-    // LOCAL STORAGE PERSISTENCE
-    // ==========================================================
-
-    /**
-     * Persists domain state and the latest scheduling result.
-     */
     private persist(): void {
 
         if (typeof localStorage === 'undefined') {

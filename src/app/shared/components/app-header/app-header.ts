@@ -1,9 +1,13 @@
-import { Component } from '@angular/core';
+import { Component, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [],
   selector: 'app-app-header',
-  styleUrl: './app-header.scss',
+  standalone: true,
+  imports: [RouterLink],
   templateUrl: './app-header.html',
+  styleUrl: './app-header.scss',
 })
-export class AppHeader {}
+export class AppHeader {
+  readonly menuToggle = output<void>();
+}

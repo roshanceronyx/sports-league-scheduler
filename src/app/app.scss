@@ -1,0 +1,88 @@
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100dvh;
+}
+
+.application-shell {
+  display: flex;
+  width: 100%;
+  min-height: 100dvh;
+  background: #f5f7fb;
+}
+
+.sidebar-container {
+  position: fixed;
+  z-index: 100;
+  inset: 0 auto 0 0;
+  width: 260px;
+  height: 100dvh;
+}
+
+.main-container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100dvh;
+  margin-left: 260px;
+}
+
+.page-content {
+  flex: 1;
+  min-width: 0;
+  padding: 30px 32px;
+  overflow-x: hidden;
+}
+
+.page-content-inner {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.mobile-backdrop {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .main-container {
+    margin-left: 0;
+  }
+
+  .sidebar-container {
+    z-index: 120;
+    transform: translateX(-100%);
+    transition: transform 220ms ease;
+  }
+
+  .sidebar-container.sidebar-open {
+    transform: translateX(0);
+  }
+
+  .mobile-backdrop {
+    position: fixed;
+    z-index: 110;
+    inset: 0;
+    display: block;
+    background: rgb(12 22 42 / 45%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+  }
+
+  .mobile-backdrop.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .page-content {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .page-content {
+    padding: 18px 14px;
+  }
+}

@@ -1,1 +1,43 @@
-<p>app-header works!</p>
+<header class="topbar">
+  <div class="topbar-left">
+    <button
+      class="menu-button"
+      type="button"
+      aria-label="Toggle navigation"
+      (click)="menuToggle.emit()"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <div class="breadcrumb">
+      <span>Workspace</span>
+      <span class="breadcrumb-separator">/</span>
+      <strong>Sports League</strong>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="season-badge">
+      <span class="status-dot"></span>
+      2026 Season
+    </div>
+
+    <button class="icon-button" type="button" aria-label="Notifications">
+      ♧
+      <span class="notification-dot"></span>
+    </button>
+
+    <div class="header-divider"></div>
+
+    <a class="header-profile" routerLink="/dashboard">
+      <div class="header-avatar">RD</div>
+      <div class="header-user-copy">
+        <strong>League Admin</strong>
+        <span>Administrator</span>
+      </div>
+      <span class="profile-chevron">⌄</span>
+    </a>
+  </div>
+</header>
