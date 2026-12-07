@@ -88,9 +88,12 @@ export function optimizeSchedule(
     };
   }
 
-  let current = initialFixtures.map(
-    fixture => ({ ...fixture })
-  );
+  let current = initialFixtures.map(fixture => ({
+    ...fixture,
+    assignment: fixture.assignment
+      ? { ...fixture.assignment }
+      : null
+  }));
 
   const initialScore = calculateFairnessMetrics(
     league,

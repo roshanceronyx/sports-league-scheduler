@@ -113,24 +113,23 @@ function buildCandidates(
         }
 
         // Hard constraint: maximum one match per team per day.
-        const teamAlreadyPlaying = assigned.some(existing => {
+        const maximumMatches =
+            league.configuration.constraints.maxMatchesPerTeamPerDay;
 
-            if (!existing.assignment) {
+        const teamMatchesOnDate = assigned.filter(existing => {
+            if (!existing.assignment || existing.assignment.dateId !== date.id) {
                 return false;
             }
 
             return (
-                existing.assignment.dateId === date.id &&
-                (
-                    existing.homeTeamId === homeTeam.id ||
-                    existing.awayTeamId === homeTeam.id ||
-                    existing.homeTeamId === awayTeam.id ||
-                    existing.awayTeamId === awayTeam.id
-                )
+                existing.homeTeamId === homeTeam.id ||
+                existing.awayTeamId === homeTeam.id ||
+                existing.homeTeamId === awayTeam.id ||
+                existing.awayTeamId === awayTeam.id
             );
         });
 
-        if (teamAlreadyPlaying) {
+        if (teamMatchesOnDate.length >= maximumMatches) {
             continue;
         }
 

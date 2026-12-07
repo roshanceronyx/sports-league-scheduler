@@ -473,7 +473,8 @@ function getVenueMetrics(
 
             const count = fixtures.filter(
                 fixture =>
-                    fixture.assignment?.venueId === venue.id
+                    fixture.assignment?.venueId === venue.id &&
+                    fixture.status !== 'CANCELLED'
             ).length;
 
             const capacity = dates.length * slots.length;
@@ -503,7 +504,8 @@ function getSlotMetrics(
 
             const count = fixtures.filter(
                 fixture =>
-                    fixture.assignment?.slotId === slot.id
+                    fixture.assignment?.slotId === slot.id &&
+                    fixture.status !== 'CANCELLED'
             ).length;
 
             const capacity = dates.length * venues.length;
